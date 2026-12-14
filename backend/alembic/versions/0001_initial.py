@@ -48,7 +48,9 @@ def upgrade() -> None:
     )
     op.create_index("ix_departments_company_id", "departments", ["company_id"])
 
-    user_role_enum.create(op.get_bind(), checkfirst=True)
+    # user_role_enum создастся автоматически вместе с таблицей users ниже —
+    # отдельный явный .create() здесь не нужен (и ломает миграцию: Postgres
+    # ругается "type already exists", потому что CREATE TABLE тоже создаёт тип).
 
     op.create_table(
         "users",

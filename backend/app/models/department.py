@@ -14,6 +14,7 @@ class Department(Base):
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     parent_id: Mapped[int | None] = mapped_column(ForeignKey("departments.id", ondelete="SET NULL"), nullable=True)
     head_user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    icon: Mapped[str | None] = mapped_column(String(8), nullable=True)
 
     company: Mapped["Company"] = relationship(back_populates="departments")
     parent: Mapped["Department | None"] = relationship(remote_side=[id])

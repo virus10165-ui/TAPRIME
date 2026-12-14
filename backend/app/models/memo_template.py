@@ -4,6 +4,7 @@ from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base_class import Base
+from app.db.enum_types import str_enum
 from app.models.enums import MemoFieldType
 
 
@@ -18,6 +19,9 @@ class MemoTemplate(Base):
     company_id: Mapped[int] = mapped_column(ForeignKey("companies.id", ondelete="CASCADE"), nullable=False, index=True)
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    # Можно ли приложить файл при подаче записки по этому виду (Round 10,
+    # часть 2, доп. правка, 2026-09-18) — один необязательный файл на записку.
+    allow_attachment: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     fields: Mapped[list["MemoTemplateField"]] = relationship(
@@ -36,7 +40,7 @@ class MemoTemplateField(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     template_id: Mapped[int] = mapped_column(ForeignKey("memo_templates.id", ondelete="CASCADE"), nullable=False, index=True)
     label: Mapped[str] = mapped_column(String(255), nullable=False)
-    field_type: Mapped[MemoFieldType] = mapped_column(nullable=False)
+    field_type: Mapped[MemoFieldType] = mapped_column(str_enum(MemoFieldType), nullable=False)
     max_length: Mapped[int | None] = mapped_column(Integer, nullable=True)  # только для текстовых полей
     order_index: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     required: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)

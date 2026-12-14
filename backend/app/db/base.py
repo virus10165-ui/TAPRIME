@@ -10,5 +10,8 @@ from app.models import (  # noqa: F401
     MemoTemplate,
     MemoTemplateField,
     Notification,
+    Task,
+    TaskAttachment,
     User,
+    UserExtraRole,
 )

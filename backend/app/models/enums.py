@@ -23,6 +23,7 @@ class MemoFieldType(str, enum.Enum):
     TEXT = "text"
     NUMBER = "number"
     CURRENCY = "currency"
+    DATE = "date"
 
 
 class CurrencyCode(str, enum.Enum):
@@ -48,3 +49,16 @@ class NotificationType(str, enum.Enum):
     APPROVAL_NEEDED = "approval_needed"  # записка дошла до вас — нужно решение
     OVERDUE = "overdue"                  # шаг просрочен (уходит согласующему и автору)
     DECIDED = "decided"                  # по записке принято финальное решение (автору)
+    APPROVAL_DEADLINE_SOON = "approval_deadline_soon"  # скоро истечёт срок шага (Round 10, часть 2, доп. правка)
+    TASK_ASSIGNED = "task_assigned"      # вам поставлена новая задача (Phase 2)
+    TASK_OVERDUE = "task_overdue"        # срок задачи истёк (уходит исполнителю и постановщику)
+    TASK_DONE = "task_done"              # исполнитель отметил задачу выполненной (постановщику)
+
+
+class TaskStatus(str, enum.Enum):
+    """Статус задачи (Phase 2). «Просрочена» — не отдельный статус, а флаг
+    is_overdue поверх статуса NEW (см. Task.is_overdue) — так же, как у шагов
+    согласования служебных записок."""
+
+    NEW = "new"
+    DONE = "done"

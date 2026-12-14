@@ -1,7 +1,13 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+import os
+from urllib.parse import quote
+
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
+from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session, selectinload
 
 from app.api.deps import get_current_tenant_user
+from app.core.config import settings
+from app.core.roles import has_any_role
 from app.db.session import get_db
 from app.models.enums import ApprovalStepStatus, UserRole
 from app.models.memo import Memo, MemoApprovalStep
@@ -31,7 +37,7 @@ def _assert_can_view(memo: Memo, user: User) -> None:
     полный обзор для контроля и отчётности."""
     if user.id == memo.author_id:
         return
-    if user.role in (UserRole.COMPANY_ADMIN, UserRole.ORG_HEAD):
+    if has_any_role(user, (UserRole.COMPANY_ADMIN, UserRole.ORG_HEAD)):
         return
     active_step = next((s for s in memo.steps if s.status == ApprovalStepStatus.PENDING), None)
     if active_step is not None and active_step.approver_id == user.id:
@@ -110,3 +116,48 @@ def decide_memo(
     return memo_service.decide_step(
         db, memo=memo, step=active_step, approver=current_user, approve=payload.approve, comment=payload.comment
     )
+
+
+@router.post("/{memo_id}/attachment", response_model=MemoOut)
+async def upload_memo_attachment(
+    memo_id: int,
+    file: UploadFile = File(...),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_tenant_user),
+) -> Memo:
+    """Прикладывает файл к уже поданной записке (Round 10, часть 2, доп.
+    правка, 2026-09-18) — только автор, только если у вида записки разрешены
+    вложения. Повторная загрузка заменяет предыдущий файл."""
+    memo = _get_memo_or_404(db, memo_id, current_user.company_id)
+    if memo.author_id != current_user.id:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Прикладывать файл может только автор записки")
+
+    template = db.query(MemoTemplate).filter(MemoTemplate.id == memo.template_id).first()
+    if template is None or not template.allow_attachment:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="У этого вида записки нельзя прикладывать файлы")
+
+    await memo_service.save_memo_attachment(memo, file)
+    db.commit()
+    db.refresh(memo)
+    return memo
+
+
+@router.get("/{memo_id}/attachment/download")
+def download_memo_attachment(
+    memo_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_tenant_user),
+) -> FileResponse:
+    memo = _get_memo_or_404(db, memo_id, current_user.company_id)
+    _assert_can_view(memo, current_user)
+    if not memo.attachment_stored_name:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="У записки нет вложения")
+
+    path = os.path.join(settings.UPLOAD_DIR, "memos", memo.attachment_stored_name)
+    if not os.path.exists(path):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Файл вложения не найден на диске")
+
+    response = FileResponse(path, media_type="application/octet-stream")
+    safe_name = quote(memo.attachment_original_name or "attachment")
+    response.headers["Content-Disposition"] = f"attachment; filename*=UTF-8''{safe_name}"
+    return response

@@ -3,3 +3,13 @@ __pycache__/
 *.pyc
 .env
 .DS_Store
+
+# Временные файлы доставки на сервер (base64-куски, архивы, патч-скрипты)
+*.b64
+*.tar.gz
+*.gz
+r9_*
+r10_*
+taprime_r*
+backend/patch_*.py
+*.jsAYL

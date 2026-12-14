@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TA PRIME</title>
+<link rel="stylesheet" href="/app/style.css?v=20260918b">
+</head>
+<body>
+
+<div id="auth-screen" class="auth-wrap">
+  <div class="card">
+    <h1 class="brand">TA PRIME</h1>
+
+    <form id="login-form" class="view">
+      <h2>Вход</h2>
+      <label>
+        Email
+        <input type="email" id="login-email" required autocomplete="username">
+      </label>
+      <label>
+        Пароль
+        <input type="password" id="login-password" required autocomplete="current-password">
+      </label>
+      <div id="login-error" class="error hidden"></div>
+      <button type="submit" class="btn-primary">Войти</button>
+      <button type="button" class="link" id="show-forgot">Забыли пароль?</button>
+    </form>
+
+    <form id="forgot-form" class="view hidden">
+      <h2>Восстановление пароля</h2>
+      <p class="hint">Укажите email — мы сгенерируем новый пароль.</p>
+      <label>
+        Email
+        <input type="email" id="forgot-email" required autocomplete="username">
+      </label>
+      <div id="forgot-error" class="error hidden"></div>
+      <div id="forgot-result" class="result hidden"></div>
+      <button type="submit" class="btn-primary">Получить новый пароль</button>
+      <button type="button" class="link" id="show-login">Вернуться ко входу</button>
+    </form>
+  </div>
+</div>
+
+<div id="app-shell" class="shell hidden">
+  <aside class="sidebar">
+    <div class="sidebar-brand-row">
+      <div class="sidebar-brand">TA PRIME</div>
+      <button type="button" class="easter-egg-btn" id="easter-egg-btn" title="?">?</button>
+    </div>
+
+    <nav class="sidebar-nav" id="sidebar-nav">
+      <!-- пункты меню добавляются скриптом в зависимости от роли -->
+    </nav>
+
+    <div class="sidebar-spacer"></div>
+
+    <nav class="sidebar-nav" id="sidebar-nav-bottom">
+      <!-- нижние пункты меню (например, "Настройка администрирования") -->
+    </nav>
+
+    <div class="sidebar-user">
+      <div class="sidebar-user-name" id="sidebar-user-name"></div>
+      <div class="sidebar-user-role" id="sidebar-user-role"></div>
+    </div>
+    <button type="button" class="sidebar-logout" id="logout-btn">Выйти</button>
+  </aside>
+
+  <main class="content">
+    <div id="view-about" class="content-view">
+      <div class="content-header">
+        <h1>О компании</h1>
+        <div class="content-header-actions" id="about-actions"></div>
+      </div>
+
+      <div id="company-logo-block" class="company-logo-block">
+        <div class="company-logo-preview-wrap hidden" id="company-logo-preview-wrap">
+          <img id="company-logo-preview" alt="Логотип компании">
+        </div>
+        <div id="company-logo-admin-controls" class="company-logo-admin-controls hidden">
+          <label class="btn-ghost">
+            Загрузить логотип
+            <input type="file" id="company-logo-input" accept="image/*" class="hidden">
+          </label>
+          <button type="button" class="link-small link-danger hidden" id="company-logo-remove-btn">Убрать логотип</button>
+        </div>
+      </div>
+
+      <div id="about-toolbar" class="editor-toolbar hidden">
+        <button type="button" class="toolbar-btn" data-cmd="bold"><b>Ж</b></button>
+        <button type="button" class="toolbar-btn" data-cmd="italic"><i>К</i></button>
+        <button type="button" class="toolbar-btn" id="insert-image-btn">Вставить картинку</button>
+        <input type="file" id="image-input" accept="image/*" class="hidden">
+      </div>
+
+      <div id="about-editable" class="about-content" contenteditable="false"></div>
+      <div id="about-empty" class="about-empty hidden">Администратор компании пока не заполнил эту страницу.</div>
+      <div id="about-saved-msg" class="saved-msg hidden">Сохранено</div>
+    </div>
+
+    <div id="view-superadmin" class="content-view hidden">
+      <div class="content-header">
+        <h1>Компании-клиенты</h1>
+        <div class="content-header-actions">
+          <button type="button" class="btn-accent" id="show-create-company-btn">Добавить компанию</button>
+        </div>
+      </div>
+
+      <div id="create-company-card" class="form-card hidden">
+        <h2>Новая компания</h2>
+        <form id="create-company-form">
+          <label>
+            Название компании
+            <input type="text" id="company-name" required>
+          </label>
+          <label>
+            БИН компании
+            <input type="text" id="company-bin" inputmode="numeric" pattern="\d{12}" maxlength="12" placeholder="12 цифр">
+          </label>
+          <label>
+            Дата окончания лицензии
+            <input type="date" id="company-license-expires">
+          </label>
+          <p class="hint">Необязательно. Если не указать — лицензия бессрочная. После этой даты вход для сотрудников компании будет заблокирован.</p>
+          <label>
+            Email администратора компании
+            <input type="email" id="company-admin-email" required autocomplete="off">
+          </label>
+          <label>
+            Пароль администратора
+            <span class="password-row">
+              <input type="text" id="company-admin-password" required autocomplete="off">
+              <button type="button" class="link-small" id="generate-company-password-btn">Сгенерировать</button>
+            </span>
+          </label>
+          <label>
+            ФИО администратора
+            <input type="text" id="company-admin-full-name" required>
+          </label>
+          <div id="create-company-error" class="error hidden"></div>
+          <div class="form-actions">
+            <button type="submit" class="btn-accent">Создать</button>
+            <button type="button" class="btn-ghost" id="cancel-create-company-btn">Отмена</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="edit-company-card" class="form-card hidden">
+        <h2>Изменить компанию</h2>
+        <form id="edit-company-form">
+          <label>
+            Название компании
+            <input type="text" id="edit-company-name" required>
+          </label>
+          <label>
+            БИН компании
+            <input type="text" id="edit-company-bin" inputmode="numeric" pattern="\d{12}" maxlength="12" placeholder="12 цифр">
+          </label>
+          <label>
+            Дата окончания лицензии
+            <input type="date" id="edit-company-license-expires">
+          </label>
+          <p class="hint">Оставьте дату пустой, чтобы сделать лицензию бессрочной.</p>
+          <div id="edit-company-error" class="error hidden"></div>
+          <div class="form-actions">
+            <button type="submit" class="btn-accent">Сохранить</button>
+            <button type="button" class="btn-ghost" id="cancel-edit-company-btn">Отмена</button>
+          </div>
+        </form>
+      </div>
+
+      <table class="data-table hidden" id="companies-table">
+        <thead>
+          <tr><th>ID</th><th>Название</th><th>БИН</th><th>Лицензия до</th><th>Статус</th><th>Действия</th></tr>
+        </thead>
+        <tbody id="companies-table-body"></tbody>
+      </table>
+      <div id="companies-empty" class="about-empty hidden">Пока нет ни одной компании-клиента.</div>
+    </div>
+
+    <div id="view-structure" class="content-view hidden">
+      <div class="content-header">
+        <h1>Структура компании</h1>
+      </div>
+
+      <div id="dept-chart-toolbar" class="dept-chart-toolbar hidden">
+        <button type="button" class="icon-btn" id="dept-zoom-out" title="Уменьшить">−</button>
+        <span id="dept-zoom-level">100%</span>
+        <button type="button" class="icon-btn" id="dept-zoom-in" title="Увеличить">+</button>
+        <button type="button" class="btn-ghost btn-sm" id="dept-zoom-reset">По размеру экрана</button>
+      </div>
+
+      <div id="structure-chart-scroll" class="dept-chart-scroll hidden">
+        <div id="structure-forest" class="dept-forest"></div>
+      </div>
+
+      <div id="structure-nodept-wrap" class="hidden">
+        <h2 class="section-subheading">Без подразделения</h2>
+        <div id="structure-nodept-card"></div>
+      </div>
+
+      <div id="structure-empty" class="about-empty hidden">В компании пока нет ни одного сотрудника.</div>
+    </div>
+
+    <div id="view-tasks" class="content-view hidden">
+      <div class="content-header">
+        <h1>Задачи</h1>
+        <div class="content-header-actions">
+          <select id="tasks-department-filter" class="hidden"></select>
+          <button type="button" class="btn-accent hidden" id="show-create-task-btn">Поставить задачу</button>
+        </div>
+      </div>
+
+      <div id="task-create-card" class="form-card hidden">
+        <h2>Новая задача</h2>
+        <form id="task-create-form">
+          <label>
+            Наименование
+            <input type="text" id="task-title" required maxlength="255">
+          </label>
+          <label>
+            Описание
+            <textarea id="task-description" rows="4"></textarea>
+          </label>
+          <label>
+            Исполнитель
+            <select id="task-assignee" required>
+              <option value="">— выберите —</option>
+            </select>
+          </label>
+          <label>
+            Срок выполнения
+            <input type="date" id="task-deadline" required>
+          </label>
+          <p class="hint">Дедлайн — всегда до 18:00 выбранного дня.</p>
+          <label>
+            Вложенные файлы
+            <input type="file" id="task-files" multiple>
+          </label>
+          <div id="task-files-list" class="task-files-list"></div>
+          <div id="task-create-error" class="error hidden"></div>
+          <div class="form-actions">
+            <button type="submit" class="btn-accent">Поставить задачу</button>
+            <button type="button" class="btn-ghost" id="cancel-task-create-btn">Отмена</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="tasks-rating-wrap" class="hidden">
+        <h2 class="section-subheading" id="tasks-rating-heading">Средний рейтинг по срокам</h2>
+        <div id="tasks-rating-list" class="task-rating-list"></div>
+      </div>
+
+      <h2 class="section-subheading" id="tasks-assigned-heading">Мне назначены</h2>
+      <div id="tasks-assigned-personal-avg" class="task-personal-avg hidden"></div>
+      <div id="tasks-assigned-list" class="task-list"></div>
+      <div id="tasks-assigned-empty" class="about-empty hidden">Нет задач.</div>
+
+      <div id="tasks-created-wrap" class="hidden">
+        <h2 class="section-subheading">Задачи, которые я поставил</h2>
+        <div id="tasks-created-list" class="task-list"></div>
+        <div id="tasks-created-empty" class="about-empty hidden">Вы ещё не поставили ни одной задачи.</div>
+      </div>
+    </div>
+
+    <div id="view-memos" class="content-view hidden">
+      <div class="content-header">
+        <h1>Служебные записки</h1>
+      </div>
+
+      <div class="memo-subnav" id="memo-subnav"></div>
+
+      <div id="memo-sub-submit" class="memo-subview hidden">
+        <div id="memo-submit-card" class="form-card hidden">
+          <h2>Подать записку</h2>
+          <form id="memo-submit-form">
+            <label>
+              Вид записки
+              <select id="memo-submit-template" required>
+                <option value="">— выберите —</option>
+              </select>
+            </label>
+            <div id="memo-submit-fields"></div>
+            <label id="memo-submit-attachment-wrap" class="hidden">
+              Файл (необязательно)
+              <input type="file" id="memo-submit-attachment">
+            </label>
+            <div id="memo-submit-error" class="error hidden"></div>
+            <div class="form-actions">
+              <button type="submit" class="btn-accent" id="memo-submit-btn" disabled>Подать</button>
+            </div>
+          </form>
+        </div>
+        <div id="memo-submit-empty" class="about-empty hidden">Администратор компании пока не создал ни одного вида служебной записки.</div>
+      </div>
+
+      <div id="memo-sub-mine" class="memo-subview hidden">
+        <h2 class="section-subheading">Мои записки</h2>
+        <div class="memo-mine-filters">
+          <div class="memo-filter-field">
+            <label for="memo-mine-filter-status">Статус</label>
+            <select id="memo-mine-filter-status">
+              <option value="">Все статусы</option>
+              <option value="pending">На рассмотрении</option>
+              <option value="approved">Согласовано</option>
+              <option value="rejected">Отклонено</option>
+            </select>
+          </div>
+          <div class="memo-filter-field">
+            <label for="memo-mine-filter-from">С даты</label>
+            <input type="date" id="memo-mine-filter-from">
+          </div>
+          <div class="memo-filter-field">
+            <label for="memo-mine-filter-to">По дату</label>
+            <input type="date" id="memo-mine-filter-to">
+          </div>
+          <button type="button" class="btn-ghost link-small" id="memo-mine-filter-reset">Сбросить фильтры</button>
+        </div>
+        <table class="data-table hidden" id="memo-mine-table">
+          <thead>
+            <tr>
+              <th>№</th>
+              <th>Наименование</th>
+              <th>Описание</th>
+              <th>Сумма</th>
+              <th>Статус</th>
+              <th>Подано</th>
+            </tr>
+          </thead>
+          <tbody id="memo-mine-table-body"></tbody>
+        </table>
+        <div id="memo-mine-empty" class="about-empty hidden">Вы ещё не подавали служебных записок.</div>
+        <div id="memo-mine-filtered-empty" class="about-empty hidden">Нет записок, подходящих под выбранные фильтры.</div>
+      </div>
+
+      <div id="memo-sub-approve" class="memo-subview hidden">
+        <h2 class="section-subheading">На согласование</h2>
+        <div id="memo-approve-list" class="task-list"></div>
+        <div id="memo-approve-empty" class="about-empty hidden">Сейчас нет записок, ожидающих вашего решения.</div>
+      </div>
+
+      <div id="memo-sub-templates" class="memo-subview hidden">
+        <div class="content-header-actions memo-templates-actions">
+          <button type="button" class="btn-accent" id="show-create-template-btn">Новый вид записки</button>
+        </div>
+
+        <div id="template-form-card" class="form-card hidden">
+          <h2 id="template-form-title">Новый вид записки</h2>
+          <form id="template-form">
+            <label>
+              Название
+              <input type="text" id="template-name" required maxlength="255">
+            </label>
+
+            <label class="memo-constructor-checkbox">
+              <input type="checkbox" id="template-allow-attachment">
+              Можно прикладывать файл при подаче
+            </label>
+
+            <div class="memo-constructor-block">
+              <div class="memo-constructor-block-header">
+                <span>Поля записки</span>
+                <button type="button" class="link-small" id="add-template-field-btn">+ добавить поле</button>
+              </div>
+              <div id="template-fields-list" class="memo-constructor-list"></div>
+            </div>
+
+            <div class="memo-constructor-block">
+              <div class="memo-constructor-block-header">
+                <span>Цепочка согласования</span>
+                <button type="button" class="link-small" id="add-template-step-btn">+ добавить согласующего</button>
+              </div>
+              <div id="template-steps-list" class="memo-constructor-list"></div>
+            </div>
+
+            <div id="template-form-error" class="error hidden"></div>
+            <div class="form-actions">
+              <button type="submit" class="btn-accent" id="template-form-submit">Создать</button>
+              <button type="button" class="btn-ghost" id="cancel-template-form-btn">Отмена</button>
+            </div>
+          </form>
+        </div>
+
+        <div id="templates-list" class="memo-templates-list"></div>
+        <div id="templates-empty" class="about-empty hidden">Пока не создано ни одного вида служебной записки.</div>
+      </div>
+
+      <div id="memo-sub-overdue" class="memo-subview hidden">
+        <h2 class="section-subheading">Просроченные согласования</h2>
+        <table class="data-table hidden" id="memo-overdue-table">
+          <thead>
+            <tr><th>Записка</th><th>Шаг</th><th>Согласующий</th><th>Срок был</th><th>Просрочка</th></tr>
+          </thead>
+          <tbody id="memo-overdue-table-body"></tbody>
+        </table>
+        <div id="memo-overdue-empty" class="about-empty hidden">Просроченных согласований нет.</div>
+      </div>
+    </div>
+
+    <div id="view-admin-settings" class="content-view hidden">
+      <div class="content-header">
+        <h1>Настройка администрирования</h1>
+      </div>
+
+      <div class="admin-functions" id="admin-functions">
+        <div class="function-card" id="function-add-user">
+          <h3>Добавить пользователя</h3>
+          <p class="hint">ФИО, фото, должность и подразделение — пользователь появится в структуре компании.</p>
+        </div>
+        <div class="function-card" id="function-departments">
+          <h3>Подразделения</h3>
+          <p class="hint">Справочник отделов компании: название и кому подчиняется отдел (для структуры компании).</p>
+        </div>
+      </div>
+
+      <div id="add-user-card" class="form-card hidden">
+        <h2>Новый пользователь</h2>
+        <form id="add-user-form">
+          <label>
+            ФИО
+            <input type="text" id="add-user-full-name" required>
+          </label>
+          <label>
+            Фото
+            <input type="file" id="add-user-photo" accept="image/*">
+          </label>
+          <div id="add-user-photo-preview-wrap" class="photo-preview-wrap hidden">
+            <img id="add-user-photo-preview" class="photo-preview" alt="">
+            <button type="button" class="link-small" id="remove-add-user-photo-btn">Убрать фото</button>
+          </div>
+          <label>
+            Должность
+            <input type="text" id="add-user-position">
+          </label>
+          <label>
+            Подразделение
+            <select id="add-user-department">
+              <option value="">— без подразделения —</option>
+            </select>
+          </label>
+          <label>
+            Основная роль
+            <select id="add-user-role">
+              <option value="employee">Сотрудник</option>
+              <option value="dept_head">Руководитель подразделения</option>
+              <option value="org_head">Руководитель организации</option>
+              <option value="company_admin">Администратор компании</option>
+            </select>
+          </label>
+          <div class="role-checkbox-field">
+            <span class="role-checkbox-label">Дополнительные роли (необязательно)</span>
+            <div class="role-checkbox-group" id="add-user-extra-roles">
+              <label class="role-checkbox-item"><input type="checkbox" value="company_admin"> Администратор компании</label>
+              <label class="role-checkbox-item"><input type="checkbox" value="org_head"> Руководитель организации</label>
+              <label class="role-checkbox-item"><input type="checkbox" value="dept_head"> Руководитель подразделения</label>
+              <label class="role-checkbox-item"><input type="checkbox" value="employee"> Сотрудник</label>
+            </div>
+          </div>
+          <label>
+            Email
+            <input type="email" id="add-user-email" required autocomplete="off">
+          </label>
+          <label>
+            Пароль
+            <span class="password-row">
+              <input type="text" id="add-user-password" required autocomplete="off">
+              <button type="button" class="link-small" id="generate-add-user-password-btn">Сгенерировать</button>
+            </span>
+          </label>
+          <div id="add-user-error" class="error hidden"></div>
+          <div class="form-actions">
+            <button type="submit" class="btn-accent">Создать</button>
+            <button type="button" class="btn-ghost" id="cancel-add-user-btn">Отмена</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="departments-card" class="form-card hidden">
+        <h2>Подразделения компании</h2>
+        <div id="departments-list"></div>
+        <div id="departments-empty" class="about-empty hidden">Пока нет ни одного подразделения.</div>
+
+        <h3>Добавить подразделение</h3>
+        <form id="add-department-form">
+          <label>
+            Название
+            <input type="text" id="add-department-name" required>
+          </label>
+          <label>
+            Значок
+            <input type="hidden" id="add-department-icon" value="">
+          </label>
+          <div id="add-department-icon-picker" class="icon-picker"></div>
+          <label>
+            Подчиняется отделу
+            <select id="add-department-parent">
+              <option value="">— нет (верхний уровень) —</option>
+            </select>
+          </label>
+          <div id="add-department-error" class="error hidden"></div>
+          <div class="form-actions">
+            <button type="submit" class="btn-accent">Добавить</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="edit-department-card" class="form-card hidden">
+        <h2>Изменить подразделение</h2>
+        <form id="edit-department-form">
+          <label>
+            Название
+            <input type="text" id="edit-department-name" required>
+          </label>
+          <label>
+            Значок
+            <input type="hidden" id="edit-department-icon" value="">
+          </label>
+          <div id="edit-department-icon-picker" class="icon-picker"></div>
+          <label>
+            Подчиняется отделу
+            <select id="edit-department-parent">
+              <option value="">— нет (верхний уровень) —</option>
+            </select>
+          </label>
+          <div id="edit-department-error" class="error hidden"></div>
+          <div class="form-actions">
+            <button type="submit" class="btn-accent">Сохранить</button>
+            <button type="button" class="btn-ghost" id="cancel-edit-department-btn">Отмена</button>
+          </div>
+        </form>
+      </div>
+
+      <h2 class="section-subheading">Пользователи компании</h2>
+      <table class="data-table hidden" id="users-table">
+        <thead>
+          <tr><th>ФИО</th><th>Email</th><th>Должность</th><th>Подразделение</th><th>Роль</th><th>Статус</th><th>Действия</th></tr>
+        </thead>
+        <tbody id="users-table-body"></tbody>
+      </table>
+      <div id="users-empty" class="about-empty hidden">В компании пока нет ни одного пользователя.</div>
+
+      <div id="edit-user-card" class="form-card hidden">
+        <h2>Изменить пользователя</h2>
+        <form id="edit-user-form">
+          <label>
+            ФИО
+            <input type="text" id="edit-user-full-name" required>
+          </label>
+          <label>
+            Фото
+            <input type="file" id="edit-user-photo" accept="image/*">
+          </label>
+          <div id="edit-user-photo-preview-wrap" class="photo-preview-wrap hidden">
+            <img id="edit-user-photo-preview" class="photo-preview" alt="">
+            <button type="button" class="link-small" id="remove-edit-user-photo-btn">Убрать фото</button>
+          </div>
+          <label>
+            Должность
+            <input type="text" id="edit-user-position">
+          </label>
+          <label>
+            Подразделение
+            <select id="edit-user-department">
+              <option value="">— без подразделения —</option>
+            </select>
+          </label>
+          <label>
+            Основная роль
+            <select id="edit-user-role">
+              <option value="employee">Сотрудник</option>
+              <option value="dept_head">Руководитель подразделения</option>
+              <option value="org_head">Руководитель организации</option>
+              <option value="company_admin">Администратор компании</option>
+            </select>
+          </label>
+          <div class="role-checkbox-field">
+            <span class="role-checkbox-label">Дополнительные роли (необязательно)</span>
+            <div class="role-checkbox-group" id="edit-user-extra-roles">
+              <label class="role-checkbox-item"><input type="checkbox" value="company_admin"> Администратор компании</label>
+              <label class="role-checkbox-item"><input type="checkbox" value="org_head"> Руководитель организации</label>
+              <label class="role-checkbox-item"><input type="checkbox" value="dept_head"> Руководитель подразделения</label>
+              <label class="role-checkbox-item"><input type="checkbox" value="employee"> Сотрудник</label>
+            </div>
+          </div>
+          <label>
+            Email
+            <input type="email" id="edit-user-email" required autocomplete="off">
+          </label>
+          <div id="edit-user-error" class="error hidden"></div>
+          <div class="form-actions">
+            <button type="submit" class="btn-accent">Сохранить</button>
+            <button type="button" class="btn-ghost" id="cancel-edit-user-btn">Отмена</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div id="easter-egg-modal" class="modal-overlay hidden">
+  <div class="modal-box">
+    <p>Данный продукт был разработан Смеричинским Максимом Николаевичем в честь своей любимой жены Татьяны и дочери Агаты</p>
+    <button type="button" class="btn-accent" id="close-easter-egg-btn">Закрыть</button>
+  </div>
+</div>
+
+<div id="dept-modal" class="modal-overlay hidden">
+  <div class="modal-box dept-modal-box">
+    <h2 id="dept-modal-title"></h2>
+    <div id="dept-modal-sub" class="dept-modal-sub hidden"></div>
+    <div id="dept-modal-members" class="dept-members-list-modal"></div>
+    <button type="button" class="btn-ghost" id="dept-modal-close-btn">Закрыть</button>
+  </div>
+</div>
+
+<div id="task-modal" class="modal-overlay hidden">
+  <div class="modal-box task-modal-box">
+    <h2 id="task-modal-title"></h2>
+    <div id="task-modal-meta" class="task-modal-meta"></div>
+    <div id="task-modal-description" class="task-modal-description"></div>
+    <div id="task-modal-attachments" class="task-modal-attachments"></div>
+    <div class="form-actions">
+      <button type="button" class="btn-accent hidden" id="task-modal-complete-btn">Отметить выполненной</button>
+      <button type="button" class="btn-ghost hidden" id="task-modal-edit-btn">Редактировать</button>
+      <button type="button" class="btn-ghost" id="task-modal-close-btn">Закрыть</button>
+      <button type="button" class="btn-ghost btn-danger-outline hidden" id="task-modal-delete-btn">Удалить</button>
+    </div>
+  </div>
+</div>
+
+<div id="task-edit-modal" class="modal-overlay hidden">
+  <div class="modal-box">
+    <h2>Редактирование задачи</h2>
+    <form id="task-edit-form">
+      <label>
+        Наименование
+        <input type="text" id="task-edit-title" required maxlength="255">
+      </label>
+      <label>
+        Описание
+        <textarea id="task-edit-description" rows="4"></textarea>
+      </label>
+      <label>
+        Исполнитель
+        <select id="task-edit-assignee" required></select>
+      </label>
+      <label>
+        Срок выполнения
+        <input type="date" id="task-edit-deadline" required>
+      </label>
+      <div id="task-edit-error" class="error hidden"></div>
+      <div class="form-actions">
+        <button type="submit" class="btn-accent">Сохранить</button>
+        <button type="button" class="btn-ghost" id="task-edit-cancel-btn">Отмена</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="memo-detail-modal" class="modal-overlay hidden">
+  <div class="modal-box memo-modal-box">
+    <h2 id="memo-detail-title"></h2>
+    <div id="memo-detail-meta" class="task-modal-meta"></div>
+    <div id="memo-detail-fields" class="memo-detail-fields"></div>
+    <button type="button" id="memo-detail-attachment-btn" class="link-small hidden">📎 Скачать вложение</button>
+    <h3 class="memo-detail-subheading">Ход согласования</h3>
+    <div id="memo-detail-steps" class="memo-detail-steps"></div>
+    <div id="memo-decide-block" class="hidden">
+      <label>
+        Комментарий (необязательно)
+        <textarea id="memo-decide-comment" rows="3"></textarea>
+      </label>
+      <div id="memo-decide-error" class="error hidden"></div>
+      <div class="form-actions">
+        <button type="button" class="btn-accent" id="memo-approve-btn">Согласовать</button>
+        <button type="button" class="btn-ghost btn-danger-outline" id="memo-reject-btn">Отклонить</button>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="button" class="btn-ghost hidden" id="memo-detail-print-btn">🖨 Печать</button>
+      <button type="button" class="btn-ghost" id="memo-detail-close-btn">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<div id="memo-print-area" class="memo-print-area"></div>
+
+<script src="/app/app.js?v=20261214a"></script>
+</body>
+</html>

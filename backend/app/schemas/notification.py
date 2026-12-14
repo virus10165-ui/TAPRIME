@@ -10,6 +10,7 @@ class NotificationOut(BaseModel):
 
     id: int
     memo_id: int | None
+    task_id: int | None
     type: NotificationType
     message: str
     created_at: datetime

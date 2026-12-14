@@ -29,6 +29,7 @@ class MemoOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
+    number: int
     company_id: int
     template_id: int
     author_id: int
@@ -37,6 +38,7 @@ class MemoOut(BaseModel):
     values: dict
     created_at: datetime
     decided_at: datetime | None
+    attachment_original_name: str | None
     steps: list[MemoApprovalStepOut]
 
 

@@ -20,5 +20,12 @@ class Settings(BaseSettings):
     FIRST_SUPERADMIN_EMAIL: str = "admin@taprime.local"
     FIRST_SUPERADMIN_PASSWORD: str = "change-me-in-production"
 
+    # Каталог для загруженных файлов (вложения задач, Phase 2) — реальное
+    # файловое хранилище на диске сервера, в отличие от фото/картинок,
+    # которые хранятся как base64 прямо в БД. Путь относительный к рабочему
+    # каталогу контейнера (/app) — смонтирован отдельным Docker-томом
+    # (taprime_uploads_data), чтобы файлы переживали пересборку образа.
+    UPLOAD_DIR: str = "uploads"
+
 
 settings = Settings()

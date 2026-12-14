@@ -21,11 +21,11 @@ notification_type_enum = sa.Enum("approval_needed", "overdue", "decided", name="
 
 
 def upgrade() -> None:
-    bind = op.get_bind()
-    memo_field_type_enum.create(bind, checkfirst=True)
-    memo_status_enum.create(bind, checkfirst=True)
-    approval_step_status_enum.create(bind, checkfirst=True)
-    notification_type_enum.create(bind, checkfirst=True)
+    # Каждый enum создастся автоматически вместе с первой таблицей, которая его
+    # использует (memo_field_type_enum -> memo_template_fields, memo_status_enum
+    # -> memos, approval_step_status_enum -> memo_approval_steps,
+    # notification_type_enum -> notifications). Явный .create() здесь не нужен —
+    # он приводит к ошибке "type already exists" (см. тот же фикс в 0001).
 
     op.create_table(
         "memo_templates",
